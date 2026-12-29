@@ -14,23 +14,17 @@ for the unit test and the unit test class itself.
 
 The workflows in `.github/workflows` read these repository secrets:
 
-- `CENTRAL_PORTAL_TOKEN_USERNAME` and `CENTRAL_PORTAL_TOKEN_PASSWORD`, a Central Portal user token: `publish.yml` hands
-  them to `./gradlew publish` and `make central-upload` as `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`
-- `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`, the ascii-armored signing key and its passphrase: `publish.yml` hands them to
-  `./gradlew publish`, which signs a release with them
-- `CODECOV_TOKEN`, the Codecov token that `gradle.yml` hands to the coverage upload; a public repository does not need it
+- `CENTRAL_PORTAL_TOKEN_USERNAME` and `CENTRAL_PORTAL_TOKEN_PASSWORD`, a Central Portal user token,
+  with which `publish.yml` uploads
+- `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`, the ascii-armored signing key and its passphrase, and
+  `GPG_KEY_ID`, the last 8 hex digits of the signing subkey when `GPG_PRIVATE_KEY` holds that subkey
+  alone: `publish.yml` signs with them
+- `CODECOV_TOKEN`, the Codecov token that `gradle.yml` hands to the coverage upload; a public
+  repository does not need it
 
-A local build reads the Central Portal user token from the environment variables `CENTRAL_USERNAME` and
-`CENTRAL_PASSWORD`, or else from your local file `~/.gradle/gradle.properties`, which is not part of the repository:
-
-```
-centralUsername=ReplaceThisWithYourTokenUsername
-centralPassword=ReplaceThisWithYourTokenPassword
-```
-
-Without `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE`, a release is signed by the `gpg` command with the key that
-`signing.gnupg.keyName` names, or by Gradle's signing properties when `signing.keyId` is set
-(`gradle/publishing.gradle`).
+An upload leaves only from `publish.yml`: a release from a `RELEASE-*` tag, a snapshot from a manual
+run. A local build uploads nothing (`gradle/publishing.gradle`). `make publish-local` publishes into
+the local Maven repository.
 
 For setting secrets for your repository you can consider the following sections:
 
